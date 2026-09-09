@@ -1,8 +1,8 @@
 // ------------------------------------------------------------------
 // Grilla visual de la agenda — función PURA (sin acceso a datos):
 // recibe los turnos y bloqueos ya cargados (desde Supabase, ver
-// lib/actions/agenda.ts) y arma las franjas de 10:00 a 19:00 cada
-// 30 min con su estado. Se mantiene sync y sin dependencias de red
+// lib/actions/agenda.ts) y arma las franjas de 10:40 a 21:20 cada
+// 40 min con su estado. Se mantiene sync y sin dependencias de red
 // para poder usarse tanto en la vista día como al armar semana/mes
 // a partir de un único fetch por rango.
 // ------------------------------------------------------------------
@@ -21,9 +21,11 @@ export type AgendaSlot = {
   motivoBloqueo?: string
 }
 
-const AGENDA_START = '10:00'
-const AGENDA_END = '19:00'
-const AGENDA_STEP = 30
+const AGENDA_START = '10:40'
+const AGENDA_END = '21:20'
+const AGENDA_STEP = 40
+const BREAK_START = '13:20'
+const BREAK_END = '14:00'
 
 export function buildAgendaGrid(turnosDelDia: Turno[], bloqueosDelDia: BloqueoHorario[], servicios: Service[]): AgendaSlot[] {
   const turnos = turnosDelDia.filter((t) => t.estado_turno !== 'cancelado')
@@ -36,14 +38,14 @@ export function buildAgendaGrid(turnosDelDia: Turno[], bloqueosDelDia: BloqueoHo
     const hora = minutesToTime(t)
 
     const bloqueo = bloqueosDelDia.find((b) => t >= timeToMinutes(b.hora_inicio) && t < timeToMinutes(b.hora_fin))
-    const enAlmuerzo = t >= timeToMinutes('13:00') && t < timeToMinutes('14:00')
+    const enAlmuerzo = t >= timeToMinutes(BREAK_START) && t < timeToMinutes(BREAK_END)
 
     if (bloqueo || enAlmuerzo) {
       slots.push({
         hora,
         status: 'bloqueado',
         turno: null,
-        esInicio: bloqueo ? t === timeToMinutes(bloqueo.hora_inicio) : t === timeToMinutes('13:00'),
+        esInicio: bloqueo ? t === timeToMinutes(bloqueo.hora_inicio) : t === timeToMinutes(BREAK_START),
         motivoBloqueo: bloqueo?.motivo ?? 'Almuerzo',
       })
       continue

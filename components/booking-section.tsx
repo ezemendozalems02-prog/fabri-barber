@@ -105,7 +105,7 @@ export function BookingSection() {
     setStyleId(null)
     setDate(null)
     setTime(null)
-    if (request.serviceId === 'corte') setPhase('estilo')
+    if (request.serviceId === 'corte' || request.serviceId === 'corte-barba') setPhase('estilo')
     else if (request.serviceId) setPhase('fecha')
     else setPhase('servicio')
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -256,7 +256,7 @@ export function BookingSection() {
                       key={s.id}
                       onClick={() => {
                         setServiceId(s.id)
-                        setPhase(s.id === 'corte' ? 'estilo' : 'fecha')
+                        setPhase(s.id === 'corte' || s.id === 'corte-barba' ? 'estilo' : 'fecha')
                       }}
                       className="flex items-center justify-between rounded-lg border border-border bg-secondary px-4 py-3.5 text-left text-sm font-medium transition-all hover:border-gold hover:bg-accent"
                     >
@@ -335,7 +335,7 @@ export function BookingSection() {
                 </div>
                 <div className="mt-6 flex gap-2">
                   <button
-                    onClick={() => setPhase(service.id === 'corte' ? 'estilo' : 'servicio')}
+                    onClick={() => setPhase(service.id === 'corte' || service.id === 'corte-barba' ? 'estilo' : 'servicio')}
                     className="rounded-lg border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:bg-secondary"
                   >
                     Atrás
@@ -538,6 +538,10 @@ export function BookingSection() {
                 <h3 className="mt-4 font-display text-2xl font-700 uppercase">¡Turno reservado!</h3>
                 <p className="mt-2 text-sm text-muted-foreground">
                   Falta un paso: enviá la captura de tu transferencia por WhatsApp para confirmar el turno.
+                </p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Asistir 10 min. antes del horario acordado. Gracias.{' '}
+                  <span className="font-semibold text-destructive">(Tolerancia 5 min.)</span>
                 </p>
 
                 <div className="mt-6 rounded-lg border border-border bg-secondary/50 p-4 text-left text-sm">

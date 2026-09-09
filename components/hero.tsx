@@ -153,7 +153,7 @@ export function Hero() {
               <span className="text-xs font-semibold uppercase tracking-wider">Horarios</span>
             </div>
             <p className="mt-2 text-sm font-medium">Martes a Sábados</p>
-            <p className="text-sm font-medium">10:00 a 19:00 hs</p>
+            <p className="text-sm font-medium">10:40 a 20:40 hs</p>
             <p className="mt-2 border-t border-border pt-2 text-xs text-muted-foreground">
               {SITE.hoursBreak}
             </p>

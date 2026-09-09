@@ -65,7 +65,7 @@ export default function AgendaPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Agenda</h1>
-          <p className="mt-1 text-sm text-slate-500">Martes a sábados · 10:00–19:00 · 13:00–14:00 bloqueado.</p>
+          <p className="mt-1 text-sm text-slate-500">Martes a sábados · 10:40–20:40 · 13:20–14:00 bloqueado.</p>
         </div>
         <button
           onClick={() => setFormPreset({ fecha: toKey(current) })}

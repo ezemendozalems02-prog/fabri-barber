@@ -172,7 +172,7 @@ export function TurnoFormModal({
                 </div>
               </div>
 
-              {servicioId === 'corte' && (
+              {(servicioId === 'corte' || servicioId === 'corte-barba') && (
                 <div>
                   <FieldLabel>Estilo (opcional)</FieldLabel>
                   <select

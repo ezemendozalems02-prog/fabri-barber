@@ -32,8 +32,8 @@ export function isDateAllowed(service: Service, date: Date): boolean {
 
 export type OccupiedRange = { start: number; end: number }
 
-const SLOT_STEP = 30 // minutos, grilla de selección de horarios
-const BREAK_START = '13:00'
+const SLOT_STEP = 40 // minutos, grilla de selección de horarios
+const BREAK_START = '13:20'
 const BREAK_END = '14:00'
 
 /**
