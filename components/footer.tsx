@@ -70,7 +70,7 @@ export function Footer() {
             </p>
             <div className="mt-5 flex flex-col gap-1 text-sm">
               <p>Martes a Sábados</p>
-              <p>10:40 a 20:40 hs</p>
+              <p>10:00 a 20:40 hs</p>
               <p className="text-muted-foreground">13:20 a 14:00 hs cerrado</p>
             </div>
           </div>
@@ -81,7 +81,7 @@ export function Footer() {
             </p>
             <div className="mt-5 flex flex-col gap-1 text-sm">
               <p>Martes a Viernes</p>
-              <p>10:40 a 20:00 hs</p>
+              <p>10:00 a 20:00 hs</p>
               <p className="text-muted-foreground">13:20 a 14:00 hs cerrado</p>
             </div>
           </div>

@@ -1,7 +1,7 @@
 // ------------------------------------------------------------------
 // Grilla visual de la agenda — función PURA (sin acceso a datos):
 // recibe los turnos y bloqueos ya cargados (desde Supabase, ver
-// lib/actions/agenda.ts) y arma las franjas de 10:40 a 21:20 cada
+// lib/actions/agenda.ts) y arma las franjas de 10:00 a 21:20 cada
 // 40 min con su estado. Se mantiene sync y sin dependencias de red
 // para poder usarse tanto en la vista día como al armar semana/mes
 // a partir de un único fetch por rango.
@@ -21,7 +21,7 @@ export type AgendaSlot = {
   motivoBloqueo?: string
 }
 
-const AGENDA_START = '10:40'
+const AGENDA_START = '10:00'
 const AGENDA_END = '21:20'
 const AGENDA_STEP = 40
 const BREAK_START = '13:20'

@@ -16,7 +16,7 @@ create table if not exists servicios (
   precio integer not null,
   duracion integer not null, -- minutos
   dias_disponibles integer[] not null default '{2,3,4,5,6}',
-  hora_inicio text not null default '10:40',
+  hora_inicio text not null default '10:00',
   hora_fin text not null default '21:20',
   estado text not null default 'activo' check (estado in ('activo', 'inactivo')),
   orden integer not null default 0,

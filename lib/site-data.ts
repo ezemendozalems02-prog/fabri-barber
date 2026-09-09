@@ -71,7 +71,7 @@ export const SERVICES: Service[] = [
     duration: 30,
     note: 'Incluye cejas',
     diasDisponibles: DIAS_GENERAL,
-    horaInicio: '10:40',
+    horaInicio: '10:00',
     horaFin: '21:20',
   },
   {
@@ -82,7 +82,7 @@ export const SERVICES: Service[] = [
     price: 4000,
     duration: 30,
     diasDisponibles: DIAS_GENERAL,
-    horaInicio: '10:40',
+    horaInicio: '10:00',
     horaFin: '21:20',
   },
   {
@@ -93,7 +93,7 @@ export const SERVICES: Service[] = [
     price: 18000,
     duration: 40,
     diasDisponibles: DIAS_GENERAL,
-    horaInicio: '10:40',
+    horaInicio: '10:00',
     horaFin: '21:20',
   },
   {
@@ -104,7 +104,7 @@ export const SERVICES: Service[] = [
     price: 4000,
     duration: 30,
     diasDisponibles: DIAS_GENERAL,
-    horaInicio: '10:40',
+    horaInicio: '10:00',
     horaFin: '21:20',
   },
   {
@@ -115,7 +115,7 @@ export const SERVICES: Service[] = [
     price: 45000,
     duration: 120,
     diasDisponibles: DIAS_GENERAL,
-    horaInicio: '10:40',
+    horaInicio: '10:00',
     horaFin: '21:20',
   },
   {
@@ -126,7 +126,7 @@ export const SERVICES: Service[] = [
     price: 55000,
     duration: 120,
     diasDisponibles: DIAS_GENERAL,
-    horaInicio: '10:40',
+    horaInicio: '10:00',
     horaFin: '21:20',
   },
   {
@@ -138,7 +138,7 @@ export const SERVICES: Service[] = [
     duration: 60,
     note: 'Martes a viernes',
     diasDisponibles: DIAS_RADIOFRECUENCIA,
-    horaInicio: '10:40',
+    horaInicio: '10:00',
     horaFin: '21:20',
   },
 ]
