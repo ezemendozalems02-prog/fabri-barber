@@ -7,7 +7,7 @@
 // a partir de un único fetch por rango.
 // ------------------------------------------------------------------
 
-import { minutesToTime, timeToMinutes } from '../booking-data'
+import { FIESTA_END, FIESTA_START, isFiestaDate, minutesToTime, timeToMinutes } from '../booking-data'
 import type { Service } from '../site-data'
 import type { BloqueoHorario, Turno } from '../types'
 
@@ -19,6 +19,7 @@ export type AgendaSlot = {
   turno: Turno | null
   esInicio: boolean
   motivoBloqueo?: string
+  fiesta?: boolean // día de fiestas (24/31 dic): se resalta en la agenda
 }
 
 const AGENDA_START = '10:00'
@@ -27,22 +28,29 @@ const AGENDA_STEP = 40
 const BREAK_START = '13:20'
 const BREAK_END = '14:00'
 
-export function buildAgendaGrid(turnosDelDia: Turno[], bloqueosDelDia: BloqueoHorario[], servicios: Service[]): AgendaSlot[] {
+export function buildAgendaGrid(
+  turnosDelDia: Turno[],
+  bloqueosDelDia: BloqueoHorario[],
+  servicios: Service[],
+  fecha?: string, // YYYY-MM-DD; si es 24/31 dic usa la grilla de fiestas
+): AgendaSlot[] {
+  const fiesta = fecha ? isFiestaDate(fecha) : false
   const turnos = turnosDelDia.filter((t) => t.estado_turno !== 'cancelado')
 
-  const start = timeToMinutes(AGENDA_START)
-  const end = timeToMinutes(AGENDA_END)
+  const start = timeToMinutes(fiesta ? FIESTA_START : AGENDA_START)
+  const end = timeToMinutes(fiesta ? FIESTA_END : AGENDA_END)
   const slots: AgendaSlot[] = []
 
   for (let t = start; t < end; t += AGENDA_STEP) {
     const hora = minutesToTime(t)
 
     const bloqueo = bloqueosDelDia.find((b) => t >= timeToMinutes(b.hora_inicio) && t < timeToMinutes(b.hora_fin))
-    const enAlmuerzo = t >= timeToMinutes(BREAK_START) && t < timeToMinutes(BREAK_END)
+    const enAlmuerzo = !fiesta && t >= timeToMinutes(BREAK_START) && t < timeToMinutes(BREAK_END)
 
     if (bloqueo || enAlmuerzo) {
       slots.push({
         hora,
+        fiesta,
         status: 'bloqueado',
         turno: null,
         esInicio: bloqueo ? t === timeToMinutes(bloqueo.hora_inicio) : t === timeToMinutes(BREAK_START),
@@ -61,11 +69,11 @@ export function buildAgendaGrid(turnosDelDia: Turno[], bloqueosDelDia: BloqueoHo
     if (turno) {
       const status: SlotStatus =
         turno.estado_turno === 'completado' ? 'completado' : turno.estado_pago === 'pendiente' ? 'pendiente_pago' : 'confirmado'
-      slots.push({ hora, status, turno, esInicio: t === timeToMinutes(turno.hora_inicio) })
+      slots.push({ hora, status, turno, esInicio: t === timeToMinutes(turno.hora_inicio), fiesta })
       continue
     }
 
-    slots.push({ hora, status: 'disponible', turno: null, esInicio: true })
+    slots.push({ hora, status: 'disponible', turno: null, esInicio: true, fiesta })
   }
 
   return slots

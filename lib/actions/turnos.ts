@@ -1,6 +1,6 @@
 'use server'
 
-import { calcDeposit, generateAvailableSlots, minutesToTime, timeToMinutes, type OccupiedRange } from '../booking-data'
+import { calcDeposit, FIESTA_SERVICE_ID, FIESTA_SLOT_MINUTES, generateAvailableSlots, minutesToTime, timeToMinutes, type OccupiedRange } from '../booking-data'
 import type { Service } from '../site-data'
 import { mapServicio } from '../services/catalogo'
 import { supabaseAdmin } from '../supabase/server'
@@ -23,7 +23,11 @@ async function getServiciosMapa(): Promise<Map<string, Service>> {
   const { data, error } = await supabaseAdmin.from('servicios').select('*')
   if (error) throw new Error(error.message)
   const map = new Map<string, Service>()
-  for (const row of data ?? []) map.set(row.id, mapServicio(row))
+  for (const row of data ?? []) {
+    const s = mapServicio(row)
+    // Los turnos de fiesta siempre duran 40 min, aunque se edite el servicio en el panel.
+    map.set(row.id, row.id === FIESTA_SERVICE_ID ? { ...s, duration: FIESTA_SLOT_MINUTES } : s)
+  }
   return map
 }
 

@@ -8,7 +8,8 @@ insert into servicios (id, nombre, descripcion, precio, duracion, dias_disponibl
   ('cejas', 'Cejas', 'Perfilado de cejas para complementar tu corte y definir tu mirada.', 4000, 30, '{2,3,4,5,6}', '10:00', '21:20', 4, null),
   ('claritos', 'Claritos', 'Iluminación y coloración personalizada para darle dimensión y estilo a tu cabello.', 45000, 120, '{2,3,4,5,6}', '10:00', '21:20', 5, null),
   ('global', 'Global', 'Coloración global para un cambio de look completo y personalizado.', 55000, 120, '{2,3,4,5,6}', '10:00', '21:20', 6, null),
-  ('radiofrecuencia', 'Radiofrecuencia', 'Tratamiento de radiofrecuencia orientado al cuidado facial masculino.', 15000, 60, '{2,3,4,5}', '10:00', '21:20', 7, 'Martes a viernes')
+  ('radiofrecuencia', 'Radiofrecuencia', 'Tratamiento de radiofrecuencia orientado al cuidado facial masculino.', 15000, 60, '{2,3,4,5}', '10:00', '21:20', 7, 'Martes a viernes'),
+  ('fiesta', 'Reserva Fiestas', 'Turnos especiales 24 y 31 de diciembre, de 6:00 a 18:00 hs.', 14000, 40, '{0,1,2,3,4,5,6}', '06:00', '18:00', 8, '24 y 31 de diciembre')
 on conflict (id) do nothing;
 
 insert into productos (id, nombre, descripcion, precio, imagen, stock) values

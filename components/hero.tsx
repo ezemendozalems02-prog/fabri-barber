@@ -1,7 +1,8 @@
 'use client'
 
 import { motion } from 'motion/react'
-import { useSiteConfig } from './catalog-provider'
+import { FIESTA_SERVICE_ID } from '@/lib/booking-data'
+import { useServices, useSiteConfig } from './catalog-provider'
 import { useBooking } from './booking-provider'
 import { CalendarIcon, ClockIcon, ScissorsIcon, UserIcon } from './icons'
 
@@ -60,6 +61,7 @@ function BarberVisual() {
 export function Hero() {
   const { requestBooking } = useBooking()
   const SITE = useSiteConfig()
+  const SERVICES_HAS_FIESTA = useServices().some((s) => s.id === FIESTA_SERVICE_ID)
 
   return (
     <section
@@ -116,6 +118,14 @@ export function Hero() {
             >
               Reservar turno
             </button>
+            {SERVICES_HAS_FIESTA && (
+              <button
+                onClick={() => requestBooking(FIESTA_SERVICE_ID)}
+                className="rounded-full border-2 border-gold bg-gold/15 px-6 py-3 text-sm font-semibold uppercase tracking-wide text-gold shadow-[0_0_20px_-4px] shadow-gold/60 transition-transform hover:scale-[1.03] sm:px-7 sm:py-3.5"
+              >
+                ✦ Reservas fiestas
+              </button>
+            )}
             <a
               href="#servicios"
               className="rounded-full border border-border px-6 py-3 text-sm font-semibold uppercase tracking-wide transition-colors hover:bg-secondary sm:px-7 sm:py-3.5"

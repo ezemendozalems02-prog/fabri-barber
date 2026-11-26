@@ -20,6 +20,41 @@ export function minutesToTime(minutes: number): string {
   return `${h}:${m}`
 }
 
+// ------------------------------------------------------------------
+// Reservas de fiestas: 24 y 31 de diciembre, de 06:00 a 18:00, turnos de
+// 40 min, sin corte de almuerzo. Es un servicio más ('fiesta') en la tabla
+// servicios, así el turno queda en la base como cualquier otro.
+// ------------------------------------------------------------------
+export const FIESTA_SERVICE_ID = 'fiesta'
+export const FIESTA_DATES = ['12-24', '12-31'] as const // MM-DD
+export const FIESTA_START = '06:00'
+export const FIESTA_END = '18:00'
+export const FIESTA_SLOT_MINUTES = 40
+
+/** true si la fecha (Date local o 'YYYY-MM-DD') es 24 o 31 de diciembre. */
+export function isFiestaDate(date: Date | string): boolean {
+  const key =
+    typeof date === 'string'
+      ? date.slice(5, 10)
+      : `${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  return (FIESTA_DATES as readonly string[]).includes(key)
+}
+
+/** Próximas fechas de fiesta (hoy incluido). */
+export function upcomingFiestaDates(): Date[] {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const out: Date[] = []
+  for (const year of [today.getFullYear(), today.getFullYear() + 1]) {
+    for (const md of FIESTA_DATES) {
+      const [m, d] = md.split('-').map(Number)
+      const date = new Date(year, m - 1, d)
+      if (date >= today) out.push(date)
+    }
+  }
+  return out.slice(0, FIESTA_DATES.length)
+}
+
 /** true si la fecha corresponde a un día habilitado para el servicio (y no es pasado). */
 export function isDateAllowed(service: Service, date: Date): boolean {
   const today = new Date()
@@ -27,6 +62,9 @@ export function isDateAllowed(service: Service, date: Date): boolean {
   const target = new Date(date)
   target.setHours(0, 0, 0, 0)
   if (target < today) return false
+  // 24 y 31/12 solo se atiende por reservas de fiestas, y estas solo en esas fechas.
+  if (isFiestaDate(target) !== (service.id === FIESTA_SERVICE_ID)) return false
+  if (service.id === FIESTA_SERVICE_ID) return true
   return service.diasDisponibles.includes(target.getDay())
 }
 
@@ -51,11 +89,13 @@ export function generateAvailableSlots(
 ): string[] {
   if (!isDateAllowed(service, date)) return []
 
-  const duration = service.duration
-  const start = timeToMinutes(service.horaInicio)
-  const end = timeToMinutes(service.horaFin)
-  const breakStart = timeToMinutes(BREAK_START)
-  const breakEnd = timeToMinutes(BREAK_END)
+  const fiesta = service.id === FIESTA_SERVICE_ID
+  const duration = fiesta ? FIESTA_SLOT_MINUTES : service.duration
+  const start = timeToMinutes(fiesta ? FIESTA_START : service.horaInicio)
+  const end = timeToMinutes(fiesta ? FIESTA_END : service.horaFin)
+  // Fiestas: sin corte de almuerzo (rango vacío).
+  const breakStart = fiesta ? 0 : timeToMinutes(BREAK_START)
+  const breakEnd = fiesta ? 0 : timeToMinutes(BREAK_END)
 
   const slots: string[] = []
 

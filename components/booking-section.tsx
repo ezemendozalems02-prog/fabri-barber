@@ -4,11 +4,13 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useMemo, useState } from 'react'
 import {
   calcDeposit,
+  FIESTA_SERVICE_ID,
   formatDateLong,
   formatPrice,
   generateAvailableSlots,
   isDateAllowed,
   timeToMinutes,
+  upcomingFiestaDates,
 } from '@/lib/booking-data'
 import { getOccupiedRangesForDate, reservarTurnoPublico } from '@/lib/actions/turnos'
 import { DEFAULT_BARBERO_ID } from '@/lib/constants'
@@ -112,7 +114,12 @@ export function BookingSection() {
   }, [request?.token])
 
   const service = SERVICES.find((s) => s.id === serviceId) ?? null
-  const dateOptions = useMemo(() => buildDateOptions(28), [])
+  const regularServices = SERVICES.filter((s) => s.id !== FIESTA_SERVICE_ID)
+  const fiestaService = SERVICES.find((s) => s.id === FIESTA_SERVICE_ID) ?? null
+  const isFiesta = service?.id === FIESTA_SERVICE_ID
+  const regularDates = useMemo(() => buildDateOptions(28), [])
+  const fiestaDates = useMemo(() => upcomingFiestaDates(), [])
+  const dateOptions = isFiesta ? fiestaDates : regularDates
 
   const [daySlots, setDaySlots] = useState<{ morning: { time: string; taken: boolean }[]; afternoon: { time: string; taken: boolean }[] }>({
     morning: [],
@@ -249,9 +256,25 @@ export function BookingSection() {
             {/* 1. SERVICIO */}
             {phase === 'servicio' && (
               <motion.div key="servicio" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3, ease: EASE }}>
+                {fiestaService && (
+                  <button
+                    onClick={() => {
+                      setServiceId(fiestaService.id)
+                      setPhase('fecha')
+                    }}
+                    className="group relative mb-6 flex w-full items-center justify-between gap-3 overflow-hidden rounded-xl border-2 border-gold bg-gradient-to-r from-gold/25 via-gold/10 to-gold/25 px-5 py-4 text-left shadow-[0_0_24px_-6px] shadow-gold/60 transition-transform hover:scale-[1.01]"
+                  >
+                    <span>
+                      <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-gold">✦ Edición especial ✦</span>
+                      <span className="mt-0.5 block font-display text-xl font-700 uppercase sm:text-2xl">Reservas fiestas</span>
+                      <span className="block text-xs text-muted-foreground">24 y 31 de diciembre · 6:00 a 18:00 hs · turnos de 40 min</span>
+                    </span>
+                    <span className="flex-shrink-0 text-gold">{formatPrice(fiestaService.price)}</span>
+                  </button>
+                )}
                 <h3 className="font-display text-xl font-700 uppercase sm:text-2xl">Elegí un servicio</h3>
                 <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                  {SERVICES.map((s) => (
+                  {regularServices.map((s) => (
                     <button
                       key={s.id}
                       onClick={() => {
@@ -303,8 +326,13 @@ export function BookingSection() {
             {phase === 'fecha' && service && (
               <motion.div key="fecha" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3, ease: EASE }}>
                 <h3 className="font-display text-xl font-700 uppercase sm:text-2xl">Elegí una fecha</h3>
+                {isFiesta && <FiestaBadge />}
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {service.id === 'radiofrecuencia' ? config.hoursRadiofrecuencia : config.hoursGeneral}
+                  {isFiesta
+                    ? '24 y 31 de diciembre · 6:00 a 18:00 hs · turnos de 40 min'
+                    : service.id === 'radiofrecuencia'
+                      ? config.hoursRadiofrecuencia
+                      : config.hoursGeneral}
                 </p>
                 <div className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-2">
                   {dateOptions.map((d) => {
@@ -329,6 +357,7 @@ export function BookingSection() {
                       >
                         <span className="uppercase">{d.toLocaleDateString('es-AR', { weekday: 'short' })}</span>
                         <span className="mt-1 font-display text-lg font-700">{d.getDate()}</span>
+                        {isFiesta && <span className="text-[10px] uppercase">{d.toLocaleDateString('es-AR', { month: 'short' })}</span>}
                       </button>
                     )
                   })}
@@ -348,6 +377,7 @@ export function BookingSection() {
             {phase === 'horario' && service && date && (
               <motion.div key="horario" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.3, ease: EASE }}>
                 <h3 className="font-display text-xl font-700 uppercase sm:text-2xl">Elegí un horario</h3>
+                {isFiesta && <FiestaBadge />}
                 <p className="mt-1 text-sm capitalize text-muted-foreground">{formatDateLong(date)}</p>
 
                 {loadingSlots ? (
@@ -383,11 +413,13 @@ export function BookingSection() {
                       </div>
                     )}
 
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="h-px flex-1 bg-border" />
-                      13:00 a 14:00 hs — cerrado
-                      <span className="h-px flex-1 bg-border" />
-                    </div>
+                    {!isFiesta && (
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="h-px flex-1 bg-border" />
+                        13:00 a 14:00 hs — cerrado
+                        <span className="h-px flex-1 bg-border" />
+                      </div>
+                    )}
 
                     {daySlots.afternoon.length > 0 && (
                       <div>
@@ -616,6 +648,14 @@ export function BookingSection() {
         </p>
       </div>
     </section>
+  )
+}
+
+function FiestaBadge() {
+  return (
+    <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold bg-gold/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-gold">
+      ✦ Reservas fiestas
+    </span>
   )
 }
 

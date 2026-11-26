@@ -203,7 +203,10 @@ function TurnosPageInner() {
                         <p className="font-medium text-slate-900">{t.cliente.nombre}</p>
                         <p className="text-xs text-slate-400">{t.cliente.whatsapp}</p>
                       </td>
-                      <td className="px-4 py-3 text-slate-700">{servicio?.title ?? t.servicio_id}</td>
+                      <td className="px-4 py-3 text-slate-700">
+                        {servicio?.title ?? t.servicio_id}
+                        {t.servicio_id === 'fiesta' && <span className="ml-2 rounded-full bg-fuchsia-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">✦ Fiesta</span>}
+                      </td>
                       <td className="px-4 py-3 text-slate-700">{barbero?.nombre ?? '—'}</td>
                       <td className="px-4 py-3 text-slate-700">{t.fecha}</td>
                       <td className="px-4 py-3 text-slate-700">{t.hora_inicio}</td>

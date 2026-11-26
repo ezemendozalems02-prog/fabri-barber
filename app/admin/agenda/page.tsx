@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { formatPrice } from '@/lib/booking-data'
 import { listBarberos } from '@/lib/actions/barberos'
 import { getAgendaRangeData } from '@/lib/actions/agenda'
+import { isFiestaDate } from '@/lib/booking-data'
 import { buildAgendaGrid, SLOT_STATUS_META } from '@/lib/services/agenda'
 import type { Barbero, BloqueoHorario, Turno } from '@/lib/types'
 import { useServices } from '@/components/catalog-provider'
@@ -208,7 +209,8 @@ function DayView({
   }, [fecha, barberoId, tick])
 
   const dayOfWeek = date.getDay()
-  const cerrado = dayOfWeek === 0 || dayOfWeek === 1
+  const esFiesta = isFiestaDate(date)
+  const cerrado = !esFiesta && (dayOfWeek === 0 || dayOfWeek === 1)
 
   if (cerrado) {
     return (
@@ -222,7 +224,7 @@ function DayView({
     return <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-400">Cargando agenda…</div>
   }
 
-  const grid = buildAgendaGrid(data.turnos, data.bloqueos, services)
+  const grid = buildAgendaGrid(data.turnos, data.bloqueos, services, fecha)
 
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
@@ -230,13 +232,18 @@ function DayView({
         <p className="text-sm font-semibold capitalize text-slate-900">
           {date.toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' })}
         </p>
+        {esFiesta && (
+          <p className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-fuchsia-600 px-3 py-0.5 text-xs font-semibold text-white">
+            ✦ Día de fiestas · 06:00 a 18:00 · turnos de 40 min
+          </p>
+        )}
       </div>
       <ul className="divide-y divide-slate-100">
         {grid.map((slot) => {
           const meta = SLOT_STATUS_META[slot.status]
           if (!slot.esInicio) {
             return (
-              <li key={slot.hora} className={`flex items-stretch ${meta.bg}`}>
+              <li key={slot.hora} className={`flex items-stretch ${meta.bg} ${slot.fiesta ? 'border-l-4 border-l-fuchsia-500' : ''}`}>
                 <span className="w-16 flex-shrink-0 border-r border-white/60 px-4 py-1.5 font-mono text-xs text-slate-400">{slot.hora}</span>
                 <span className="flex-1 px-4 py-1.5 text-xs italic text-slate-400">continúa…</span>
               </li>
@@ -244,7 +251,7 @@ function DayView({
           }
           const servicio = slot.turno && services.find((s) => s.id === slot.turno!.servicio_id)
           return (
-            <li key={slot.hora}>
+            <li key={slot.hora} className={slot.fiesta ? 'border-l-4 border-l-fuchsia-500' : ''}>
               <button
                 onClick={() => (slot.turno ? onSelectTurno(slot.turno.id) : slot.status === 'disponible' ? onSelectEmpty(slot.hora) : undefined)}
                 disabled={slot.status === 'bloqueado'}
@@ -256,7 +263,12 @@ function DayView({
                 <span className={`h-2 w-2 flex-shrink-0 rounded-full ${meta.dot}`} />
                 {slot.turno ? (
                   <span className="flex-1">
-                    <span className="block text-sm font-medium text-slate-900">{slot.turno.cliente.nombre}</span>
+                    <span className="block text-sm font-medium text-slate-900">
+                      {slot.turno.cliente.nombre}
+                      {slot.turno.servicio_id === 'fiesta' && (
+                        <span className="ml-2 rounded-full bg-fuchsia-600 px-2 py-0.5 text-[10px] font-semibold uppercase text-white">✦ Fiesta</span>
+                      )}
+                    </span>
                     <span className="block text-xs text-slate-500">
                       {servicio?.title} · {meta.label}
                     </span>
@@ -328,18 +340,18 @@ function WeekView({
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
       {days.map((d) => {
         const dow = d.getDay()
-        const cerrado = dow === 0 || dow === 1
+        const cerrado = !isFiestaDate(d) && (dow === 0 || dow === 1)
         if (cerrado) return null
         const fecha = toKey(d)
         const turnosDelDia = data.turnos.filter((t) => t.fecha === fecha)
         const bloqueosDelDia = data.bloqueos.filter((b) => b.fecha === fecha)
-        const grid = buildAgendaGrid(turnosDelDia, bloqueosDelDia, services).filter((s) => s.esInicio && s.turno)
+        const grid = buildAgendaGrid(turnosDelDia, bloqueosDelDia, services, fecha).filter((s) => s.esInicio && s.turno)
 
         return (
-          <div key={fecha} className="flex flex-col rounded-xl border border-slate-200 bg-white">
+          <div key={fecha} className={`flex flex-col rounded-xl border bg-white ${isFiestaDate(d) ? 'border-fuchsia-400 ring-2 ring-fuchsia-200' : 'border-slate-200'}`}>
             <button onClick={() => onPickDay(d)} className="border-b border-slate-100 px-3 py-2.5 text-left hover:bg-slate-50">
               <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{WEEKDAY_LABELS[(dow + 6) % 7]}</p>
-              <p className="text-sm font-semibold text-slate-900">{d.getDate()}</p>
+              <p className="text-sm font-semibold text-slate-900">{d.getDate()}{isFiestaDate(d) && <span className="ml-1.5 text-fuchsia-600">✦ Fiestas</span>}</p>
             </button>
             <div className="flex-1 divide-y divide-slate-50">
               {grid.length === 0 ? (
@@ -422,7 +434,7 @@ function MonthView({
       <div className="grid grid-cols-7">
         {cells.map((d) => {
           const dow = d.getDay()
-          const cerrado = dow === 0 || dow === 1
+          const cerrado = !isFiestaDate(d) && (dow === 0 || dow === 1)
           const inMonth = d.getMonth() === month
           const fecha = toKey(d)
           const turnos = loading || cerrado ? [] : data.turnos.filter((t) => t.fecha === fecha && t.estado_turno !== 'cancelado')

@@ -42,7 +42,7 @@ export function Services() {
         </div>
 
         <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((service, i) => {
+          {SERVICES.filter((s) => s.id !== 'fiesta').map((service, i) => {
             const Icon = SERVICE_ICONS[service.id] ?? ScissorsIcon
             return (
               <Reveal key={service.id} delay={(i % 3) * 0.08} className="bg-card">
